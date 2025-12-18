@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+bot_control.json
+dashboard_data.json

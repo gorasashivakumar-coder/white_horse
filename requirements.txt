@@ -1,0 +1,6 @@
+dhanhq
+pandas
+dhanhq
+pandas_ta
+streamlit
+flask

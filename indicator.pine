@@ -1,0 +1,167 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0
+// © SHANKYS WHITE HORSE - Recreated v3
+
+//@version=5
+indicator("SHANKYS WHITE HORSE", overlay=true, max_lines_count=500, max_labels_count=500)
+
+// ==================== INPUTS ====================
+tradingSession = input.session("0915-1525", "Trading Session")
+totalTradingHours = input.float(6.5, "Total Trading Hours in Session")
+ceColor = input.color(color.green, "CE Entry Color")
+peColor = input.color(color.red, "PE Entry Color")
+historicalPlot = input.bool(false, "Plot Historical Lines")
+
+// ==================== SESSION DETECTION ====================
+isSessionFirstBar() =>
+    t = time("D", tradingSession)
+    na(t[1]) and not na(t)
+
+isToday = year(timenow) == year(time) and month(timenow) == month(time) and dayofmonth(timenow) == dayofmonth(time)
+
+intraCondition = timeframe.isintraday and isSessionFirstBar()
+shouldDraw = (intraCondition and isToday) or (intraCondition and historicalPlot)
+
+// ==================== VARIABLES ====================
+var float sessionHigh = na
+var float sessionLow = na
+var float difference = na
+
+// CE Entry Lines and Labels
+var line ceEntryLine = na
+var label ceEntryLabel = na
+
+// PE Entry Lines and Labels
+var line peEntryLine = na
+var label peEntryLabel = na
+
+// Condition Label
+var label conditionLabel = na
+var label rangeLabel = na
+
+// CE Fibonacci extension levels (ABOVE CE Entry - for Call targets)
+var line ceT1Line = na
+var line ceT2Line = na
+var line ceT3Line = na
+var line ceT4Line = na
+
+var label ceT1Label = na
+var label ceT2Label = na
+var label ceT3Label = na
+var label ceT4Label = na
+
+// PE Fibonacci extension levels (BELOW PE Entry - for Put targets)
+var line peT1Line = na
+var line peT2Line = na
+var line peT3Line = na
+var line peT4Line = na
+
+var label peT1Label = na
+var label peT2Label = na
+var label peT3Label = na
+var label peT4Label = na
+
+// ==================== MAIN LOGIC ====================
+if shouldDraw
+    sessionHigh := high
+    sessionLow := low
+    difference := high - low
+    
+    // Time extension for lines
+    endTime = time + int(totalTradingHours * 60 * 60 * 1000)
+    
+    // Delete previous objects if not plotting historical
+    if not historicalPlot
+        line.delete(ceEntryLine)
+        line.delete(peEntryLine)
+        label.delete(ceEntryLabel)
+        label.delete(peEntryLabel)
+        label.delete(conditionLabel)
+        label.delete(rangeLabel)
+        
+        line.delete(ceT1Line)
+        line.delete(ceT2Line)
+        line.delete(ceT3Line)
+        line.delete(ceT4Line)
+        label.delete(ceT1Label)
+        label.delete(ceT2Label)
+        label.delete(ceT3Label)
+        label.delete(ceT4Label)
+        
+        line.delete(peT1Line)
+        line.delete(peT2Line)
+        line.delete(peT3Line)
+        line.delete(peT4Line)
+        label.delete(peT1Label)
+        label.delete(peT2Label)
+        label.delete(peT3Label)
+        label.delete(peT4Label)
+    
+    // ========== CE ENTRY LINE (GREEN - AT HIGH) ==========
+    ceEntryLine := line.new(time, high, endTime, high, xloc=xloc.bar_time, color=ceColor, width=2)
+    ceEntryLabel := label.new(endTime, high, "CE Entry\n" + str.tostring(high, "#.##"), xloc=xloc.bar_time, style=label.style_label_left, color=ceColor, textcolor=color.white, size=size.small)
+    
+    // ========== PE ENTRY LINE (RED - AT LOW) ==========
+    peEntryLine := line.new(time, low, endTime, low, xloc=xloc.bar_time, color=peColor, width=2)
+    peEntryLabel := label.new(endTime, low, "PE Entry\n" + str.tostring(low, "#.##"), xloc=xloc.bar_time, style=label.style_label_left, color=peColor, textcolor=color.white, size=size.small)
+    
+    // ========== CE TARGETS (ABOVE CE Entry - Upward) ==========
+    ceT1 = high + 0.760 * difference
+    ceT2 = high + 1.250 * difference
+    ceT3 = high + 1.860 * difference
+    ceT4 = high + 2.460 * difference
+    
+    // CE T1 Line
+    ceT1Line := line.new(time, ceT1, endTime, ceT1, xloc=xloc.bar_time, color=ceColor, width=1)
+    ceT1Label := label.new(endTime, ceT1, "T1", xloc=xloc.bar_time, style=label.style_label_left, color=ceColor, textcolor=color.white, size=size.small)
+    
+    // CE T2 Line
+    ceT2Line := line.new(time, ceT2, endTime, ceT2, xloc=xloc.bar_time, color=ceColor, width=1)
+    ceT2Label := label.new(endTime, ceT2, "T2", xloc=xloc.bar_time, style=label.style_label_left, color=ceColor, textcolor=color.white, size=size.small)
+    
+    // CE T3 Line
+    ceT3Line := line.new(time, ceT3, endTime, ceT3, xloc=xloc.bar_time, color=ceColor, width=1)
+    ceT3Label := label.new(endTime, ceT3, "T3", xloc=xloc.bar_time, style=label.style_label_left, color=ceColor, textcolor=color.white, size=size.small)
+    
+    // CE T4 Line
+    ceT4Line := line.new(time, ceT4, endTime, ceT4, xloc=xloc.bar_time, color=ceColor, width=1)
+    ceT4Label := label.new(endTime, ceT4, "T4", xloc=xloc.bar_time, style=label.style_label_left, color=ceColor, textcolor=color.white, size=size.small)
+    
+    // ========== PE TARGETS (BELOW PE Entry - Downward) ==========
+    peT1 = low - 0.760 * difference
+    peT2 = low - 1.250 * difference
+    peT3 = low - 1.860 * difference
+    peT4 = low - 2.460 * difference
+    
+    // PE T1 Line
+    peT1Line := line.new(time, peT1, endTime, peT1, xloc=xloc.bar_time, color=peColor, width=1)
+    peT1Label := label.new(endTime, peT1, "T1", xloc=xloc.bar_time, style=label.style_label_left, color=peColor, textcolor=color.white, size=size.small)
+    
+    // PE T2 Line
+    peT2Line := line.new(time, peT2, endTime, peT2, xloc=xloc.bar_time, color=peColor, width=1)
+    peT2Label := label.new(endTime, peT2, "T2", xloc=xloc.bar_time, style=label.style_label_left, color=peColor, textcolor=color.white, size=size.small)
+    
+    // PE T3 Line
+    peT3Line := line.new(time, peT3, endTime, peT3, xloc=xloc.bar_time, color=peColor, width=1)
+    peT3Label := label.new(endTime, peT3, "T3", xloc=xloc.bar_time, style=label.style_label_left, color=peColor, textcolor=color.white, size=size.small)
+    
+    // PE T4 Line
+    peT4Line := line.new(time, peT4, endTime, peT4, xloc=xloc.bar_time, color=peColor, width=1)
+    peT4Label := label.new(endTime, peT4, "T4", xloc=xloc.bar_time, style=label.style_label_left, color=peColor, textcolor=color.white, size=size.small)
+    
+    // ========== CONDITION LABELS ==========
+    middlePrice = (high + low) / 2
+    
+    // Range Label
+    rangeLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), high + (difference * 1.5), "WHITE_HORSE RANGE 🐴 : " + str.tostring(difference, "#.##"), xloc=xloc.bar_time, style=label.style_label_down, color=color.blue, textcolor=color.white, size=size.normal)
+    
+    // Trade Condition Label
+    if difference >= 0 and difference <= 130
+        conditionLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), middlePrice, "WAIT FOR ONE-SIDED TRADE", xloc=xloc.bar_time, style=label.style_label_right, color=color.yellow, textcolor=color.black, size=size.normal)
+    else if difference > 130 and difference <= 145
+        conditionLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), middlePrice, "CAN BE SL HUNTING DAY", xloc=xloc.bar_time, style=label.style_label_right, color=color.orange, textcolor=color.black, size=size.normal)
+    else if difference > 145 and difference <= 190
+        conditionLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), middlePrice, "WAIT FOR RETRACEMENT", xloc=xloc.bar_time, style=label.style_label_right, color=color.blue, textcolor=color.white, size=size.normal)
+    else if difference > 190 and difference <= 250
+        conditionLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), middlePrice, "WAIT FOR ONE-SIDED", xloc=xloc.bar_time, style=label.style_label_right, color=color.purple, textcolor=color.white, size=size.normal)
+    else if difference > 250
+        conditionLabel := label.new(time + int(totalTradingHours * 30 * 60 * 1000), middlePrice, "BREAKOUT OR SIDEWAYS", xloc=xloc.bar_time, style=label.style_label_right, color=color.red, textcolor=color.white, size=size.normal)

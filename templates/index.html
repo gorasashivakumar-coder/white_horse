@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>White Horse | Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        :root {
+            --bg-gradient: radial-gradient(circle at 10% 20%, rgb(0, 0, 0) 0%, rgb(15, 23, 42) 90%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: 16px;
+            --text-main: rgba(255, 255, 255, 0.9);
+            --text-dim: rgba(255, 255, 255, 0.6);
+            --accent: #38bdf8;
+            /* Sky Blue */
+            --buy-color: #34d399;
+            /* Emerald */
+            --sell-color: #f87171;
+            /* Red */
+            --danger-bg: rgba(248, 113, 113, 0.15);
+            --success-bg: rgba(52, 211, 153, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--buy-color);
+            box-shadow: 0 0 10px var(--buy-color);
+            animation: pulse-green 2s infinite;
+        }
+
+        /* METRIC CARDS */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+
+        .card h3 {
+            margin: 0 0 15px 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+        }
+
+        .metric {
+            font-size: 2.2rem;
+            font-weight: 600;
+        }
+
+        .metric.pos {
+            color: var(--buy-color);
+            text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+        }
+
+        .metric.neg {
+            color: var(--sell-color);
+            text-shadow: 0 0 20px rgba(248, 113, 113, 0.3);
+        }
+
+        /* API CONFIG BOX */
+        .config-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .config-box:hover {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-content {
+            display: none;
+            margin-top: 15px;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+
+
+        /* TABLES */
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), transparent);
+        }
+
+        .table-wrap {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 5px;
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tag {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag.open {
+            background: var(--success-bg);
+            color: var(--buy-color);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .pnl-pos {
+            color: var(--buy-color);
+            font-weight: 600;
+        }
+
+        .pnl-neg {
+            color: var(--sell-color);
+            font-weight: 600;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>
+                <div class="status-dot"></div> White Horse AI
+            </h1>
+            <div style="font-size: 0.9rem; color: var(--text-dim);">Live Systems v1.2</div>
+        </header>
+
+        <!-- API Config Toggle -->
+        <div class="config-box">
+            <div class="config-header" onclick="toggleConfig()">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span>⚙️</span>
+                    <span style="font-weight:600;">System Configuration</span>
+                </div>
+                <span style="color:var(--text-dim);">▼</span>
+            </div>
+            <div id="configPanel" class="config-content">
+                <p style="margin-top:0; color:var(--text-dim); font-size:0.9rem;">Start the day by updating your Access
+                    Token below:</p>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <input type="text" id="tokenInput" placeholder="Paste Daily Access Token here...">
+                    <button onclick="updateToken()">Sync</button>
+                </div>
+                <div id="updateStatus" style="margin-top:10px; font-size:0.9rem;"></div>
+            </div>
+        </div>
+
+        <!-- Start/Stop Control -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <button id="toggleBtn" onclick="toggleBot()"
+                style="font-size: 1.2rem; padding: 15px 40px; border-radius: 50px; background: #334155; color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s;">
+                Loading Status...
+            </button>
+            <div id="botStatusText" style="margin-top: 10px; color: var(--text-dim); font-size: 0.9em;">
+                Checking system...
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Available Balance</h3>
+                <div id="balance" class="metric" style="color: #fff;">₹ 0.00</div>
+            </div>
+            <div class="card">
+                <h3>Net PnL (Today)</h3>
+                <div id="totalPnl" class="metric">₹ 0.00</div>
+            </div>
+            <div class="card">
+                <h3>Active Positions</h3>
+                <div id="activeCount" class="metric" style="color: var(--accent);">0</div>
+            </div>
+            <div class="card">
+                <h3>Total Executions</h3>
+                <div id="tradeCount" class="metric" style="color: #fff;">0</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;">
+            <div class="card"
+                style="text-align:left; background: rgba(56, 189, 248, 0.05); border-color: rgba(56, 189, 248, 0.2);">
+                <h3>Strategy CE Strike</h3>
+                <div id="ceStrike" style="font-size: 1.5rem; font-weight: 600;">Loading...</div>
+            </div>
+            <div class="card"
+                style="text-align:left; background: rgba(56, 189, 248, 0.05); border-color: rgba(56, 189, 248, 0.2);">
+                <h3>Strategy PE Strike</h3>
+                <div id="peStrike" style="font-size: 1.5rem; font-weight: 600;">Loading...</div>
+            </div>
+        </div>
+
+        <div class="section-title">Active Positions</div>
+        <div class="table-wrap">
+            <table id="openTable">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Instrument</th>
+                        <th>Qty</th>
+                        <th>Entry Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="empty-state">Scanning market... No positions.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title" style="color: var(--text-dim);">Missed Opportunities (Pre-Start)</div>
+        <div class="table-wrap" style="opacity: 0.8;">
+            <table id="missedTable">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Instrument</th>
+                        <th>Qty</th>
+                        <th>Entry</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="empty-state">No missed trades detected.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">Execution History</div>
+        <div class="table-wrap">
+            <table id="histTable">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Instrument</th>
+                        <th>Qty</th>
+                        <th>Entry</th>
+                        <th>Exit</th>
+                        <th>Realized PnL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">No trades executed today.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        // Update Logic Same as Before
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                updateUI(data);
+            } catch (error) {
+                console.error('Fetch error:', error);
+            }
+        }
+
+        function formatCurrency(num) {
+            return "₹ " + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateUI(data) {
+            // Metrics
+            document.getElementById('balance').textContent = formatCurrency(data.balance);
+            document.getElementById('ceStrike').textContent = data.ce_strike;
+            document.getElementById('peStrike').textContent = data.pe_strike;
+
+            const pnlEl = document.getElementById('totalPnl');
+            pnlEl.textContent = formatCurrency(data.pnl);
+
+            pnlEl.className = 'metric ' + (data.pnl >= 0 ? 'pos' : 'neg');
+
+            document.getElementById('activeCount').textContent = data.open_count;
+            document.getElementById('tradeCount').textContent = data.total_trades;
+
+            // Open Positions
+            const openTbody = document.querySelector('#openTable tbody');
+            openTbody.innerHTML = '';
+            if (!data.open_positions || data.open_positions.length === 0) {
+                openTbody.innerHTML = '<tr><td colspan="5" class="empty-state">Scanning market... No positions.</td></tr>';
+            } else {
+                data.open_positions.forEach(pos => {
+                    const row = `
+                        <tr>
+                            <td>${pos.entry_time.split(' ')[1]}</td>
+                            <td style="font-weight:600; color:#fff;">${pos.strike}</td>
+                            <td>${pos.qty}</td>
+                            <td>${pos.entry_price.toFixed(2)}</td>
+                            <td><span class="tag open">ACTIVE</span></td>
+                        </tr>
+                    `;
+                    openTbody.innerHTML += row;
+                });
+            }
+
+            // Missed Trades
+            const missedTbody = document.querySelector('#missedTable tbody');
+            missedTbody.innerHTML = '';
+            if (!data.missed_trades || data.missed_trades.length === 0) {
+                missedTbody.innerHTML = '<tr><td colspan="5" class="empty-state">No missed trades detected.</td></tr>';
+            } else {
+                data.missed_trades.forEach(trade => {
+                    const row = `
+                        <tr>
+                            <td>${trade.time.split(' ')[1]}</td>
+                            <td>${trade.strike}</td>
+                            <td>${trade.qty}</td>
+                            <td>${trade.entry.toFixed(2)}</td>
+                            <td><span class="tag" style="background:rgba(255,255,255,0.1); color:#aaa;">MISSED</span></td>
+                        </tr>
+                    `;
+                    missedTbody.innerHTML += row;
+                });
+            }
+
+            // History
+            const histTbody = document.querySelector('#histTable tbody');
+            histTbody.innerHTML = '';
+            if (!data.history || data.history.length === 0) {
+                histTbody.innerHTML = '<tr><td colspan="6" class="empty-state">No trades executed today.</td></tr>';
+            } else {
+                data.history.forEach(trade => {
+                    const pnlClass = trade.pnl >= 0 ? "pnl-pos" : "pnl-neg";
+                    const row = `
+                        <tr>
+                            <td>${trade.time.split(' ')[1]}</td>
+                            <td style="color:rgba(255,255,255,0.8);">${trade.strike}</td>
+                            <td>${trade.qty}</td>
+                            <td>${trade.entry.toFixed(2)}</td>
+                            <td>${trade.exit.toFixed(2)}</td>
+                            <td class="${pnlClass}">${formatCurrency(trade.pnl)}</td>
+                        </tr>
+                    `;
+                    histTbody.innerHTML += row;
+                });
+            }
+        }
+
+        function toggleConfig() {
+            const panel = document.getElementById('configPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        async function updateToken() {
+            const token = document.getElementById('tokenInput').value;
+            const statusEl = document.getElementById('updateStatus');
+
+            if (!token) {
+                statusEl.innerHTML = "<span style='color:var(--sell-color)'>⚠ Token is empty</span>";
+                return;
+            }
+
+            statusEl.innerHTML = "<span style='color:var(--text-dim)'>Syncing...</span>";
+
+            try {
+                const response = await fetch('/api/update_token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token })
+                });
+                const res = await response.json();
+
+                if (res.status === 'success') {
+                    statusEl.innerHTML = "<span style='color:var(--buy-color)'>✅ Token Synced Successfully</span>";
+                    document.getElementById('tokenInput').value = '';
+                } else {
+                    statusEl.innerHTML = "<span style='color:var(--sell-color)'>❌ " + res.message + "</span>";
+                }
+            } catch (err) {
+                statusEl.innerHTML = "<span style='color:var(--sell-color)'>❌ Connection Failed</span>";
+            }
+        }
+
+        async function toggleBot() {
+            const btn = document.getElementById('toggleBtn');
+            btn.textContent = "Processing...";
+
+            try {
+                const response = await fetch('/api/toggle_bot', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    updateBotUI(data.new_state);
+                }
+            } catch (err) {
+                console.error("Toggle Error", err);
+            }
+        }
+
+        async function fetchBotStatus() {
+            try {
+                const response = await fetch('/api/bot_status');
+                const data = await response.json();
+                updateBotUI(data.status);
+            } catch (err) {
+                console.error("Status Error", err);
+            }
+        }
+
+        function updateBotUI(status) {
+            const btn = document.getElementById('toggleBtn');
+            const txt = document.getElementById('botStatusText');
+
+            if (status === 'RUNNING') {
+                btn.textContent = "⏹ STOP BOT";
+                btn.style.background = "var(--sell-color)";
+                btn.style.boxShadow = "0 0 20px rgba(248, 113, 113, 0.4)";
+                txt.textContent = "System is ACTIVE and Trading";
+                txt.style.color = "var(--buy-color)";
+            } else {
+                btn.textContent = "▶ START BOT";
+                btn.style.background = "var(--buy-color)";
+                btn.style.boxShadow = "0 0 20px rgba(52, 211, 153, 0.4)";
+                txt.textContent = "System is PAUSED (Warmup Mode)";
+                txt.style.color = "var(--text-dim)";
+            }
+        }
+
+        setInterval(fetchBotStatus, 3000); // Check status every 3s
+        fetchBotStatus(); // Initial check
+
+        setInterval(fetchData, 2000);
+        fetchData();
+    </script>
+</body>
+
+</html>
